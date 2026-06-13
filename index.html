@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>「わからない」発掘診断｜AIで何ができるかわからない人のための深掘り診断</title>
+<meta name="description" content="AIで何ができるかわからない。それ以前に、何がわからないのかも、わからない。7つの質問で「わからない」の正体と、その奥にある本当の理由まで発掘。今日コピペで使える“できること”を、あなたの性格に合わせた続け方とセットでお渡しします。">
+<meta property="og:title" content="「わからない」発掘診断">
+<meta property="og:description" content="AIがわからない人のための約2分の深掘り診断。タップだけで「わからない」の正体を言語化し、性格に合わせた処方箋つきで“できること”を1つ渡します。結果パターンは86,400通り。">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#2D5FC4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Klee+One:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FBFAF6;
+  --card:#FFFFFF;
+  --ink:#2B2A26;
+  --sub:#6E6C64;
+  --line:#C9D7E4;      /* ノートの罫線ブルー */
+  --pale:#EEF4FB;
+  --blue:#2D5FC4;      /* 青ペン＝あなたの回答 */
+  --blue-deep:#234B9D;
+  --red:#D6453A;       /* 赤ペン＝先生の添削 */
+  --red-pale:#FBEFEE;
+  --green:#3D8B5F;
+  --radius:14px;
+  --maru:'Zen Maru Gothic',sans-serif;
+  --kaku:'Zen Kaku Gothic New',sans-serif;
+  --klee:'Klee One',cursive;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--kaku);
+  font-size:15.5px;
+  line-height:1.85;
+  min-height:100vh;
+}
+.wrap{max-width:560px;margin:0 auto;padding:20px 18px 64px;}
+a{color:var(--blue);}
+
+/* ───── 共通パーツ ───── */
+.eyebrow{
+  font-size:11px;letter-spacing:.22em;color:var(--blue);
+  font-weight:700;margin-bottom:10px;
+}
+h1,h2,h3{font-family:var(--maru);line-height:1.5;}
+.card{
+  background:var(--card);
+  border:1.5px solid var(--line);
+  border-radius:var(--radius);
+  padding:22px 20px;
+  margin-bottom:16px;
+}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  font-family:var(--maru);font-weight:700;font-size:16px;
+  background:var(--blue);color:#fff;border:none;cursor:pointer;
+  border-radius:12px;padding:15px 28px;min-height:52px;
+  width:100%;letter-spacing:.04em;
+  transition:transform .12s ease, background .12s ease;
+}
+.btn:hover{background:var(--blue-deep);transform:translateY(-1px);}
+.btn:active{transform:translateY(0);}
+.btn.ghost{background:#fff;color:var(--blue);border:1.5px solid var(--blue);}
+.btn.ghost:hover{background:var(--pale);}
+.btn:focus-visible,.choice:focus-visible,.linkbtn:focus-visible,.back:focus-visible,.copybtn:focus-visible{
+  outline:3px solid var(--blue);outline-offset:2px;
+}
+.back{
+  display:inline-block;background:none;border:none;cursor:pointer;
+  color:var(--sub);font-size:13px;font-family:var(--kaku);
+  margin-top:18px;padding:8px 4px;
+}
+.back:hover{color:var(--blue);}
+
+/* ───── 進行ドット ───── */
+.steps{display:flex;align-items:center;gap:5px;margin-bottom:26px;}
+.steps .dot{
+  height:5px;flex:1;border-radius:99px;background:var(--line);opacity:.45;
+  transition:all .3s ease;
+}
+.steps .dot.on{background:var(--blue);opacity:1;}
+.steps .lbl{font-size:11px;color:var(--sub);letter-spacing:.1em;margin-left:8px;white-space:nowrap;}
+
+/* ───── 質問画面 ───── */
+.qtitle{font-size:20px;font-weight:900;margin-bottom:6px;}
+.qnote{font-size:13px;color:var(--sub);margin-bottom:20px;}
+.choices{display:flex;flex-direction:column;gap:11px;}
+.choice{
+  display:flex;align-items:center;gap:13px;text-align:left;
+  background:var(--card);border:1.5px solid var(--line);border-radius:12px;
+  padding:15px 16px;min-height:56px;cursor:pointer;width:100%;
+  font-family:var(--kaku);font-size:15px;color:var(--ink);line-height:1.6;
+  transition:border-color .12s ease, background .12s ease, transform .12s ease;
+}
+.choice:hover{border-color:var(--blue);background:var(--pale);transform:translateY(-1px);}
+.choice:active{transform:translateY(0);}
+.choice .kana{
+  flex:none;width:28px;height:28px;border-radius:50%;
+  border:1.5px solid var(--blue);color:var(--blue);
+  font-family:var(--maru);font-weight:700;font-size:13px;
+  display:flex;align-items:center;justify-content:center;
+}
+.choice .ctext b{font-weight:700;}
+.choice .ctext small{display:block;font-size:12px;color:var(--sub);line-height:1.5;margin-top:2px;}
+
+/* ───── トップ ───── */
+.hero{padding:26px 4px 8px;}
+.hero .hat{font-family:var(--klee);color:var(--blue);font-size:14px;margin-bottom:14px;}
+.hero h1{font-size:29px;font-weight:900;letter-spacing:.01em;margin-bottom:18px;}
+.hero h1 .rp{
+  text-decoration:underline wavy var(--red) 2.5px;
+  text-underline-offset:7px;text-decoration-skip-ink:none;
+}
+.hero p.lede{font-size:15px;margin-bottom:22px;}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px;}
+.meta span{
+  font-size:12px;color:var(--sub);background:#fff;
+  border:1px solid var(--line);border-radius:99px;padding:5px 12px;
+}
+.hero .start-note{font-size:12px;color:var(--sub);text-align:center;margin-top:10px;}
+
+/* ───── 発掘中 ───── */
+.digging{text-align:center;padding:90px 10px;}
+.digging .pick{font-size:40px;display:inline-block;animation:dig 1s ease-in-out infinite;}
+.digging p{font-family:var(--maru);font-weight:700;font-size:16px;margin-top:18px;min-height:1.6em;}
+@keyframes dig{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(10deg) translateY(3px)}}
+
+/* ───── 結果 ───── */
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 22px;}
+.chips span{
+  font-size:12px;background:var(--pale);color:var(--blue-deep);
+  border:1px solid var(--line);border-radius:99px;padding:4px 11px;
+}
+.sec-label{
+  display:flex;align-items:center;gap:8px;
+  font-family:var(--maru);font-weight:700;font-size:13px;
+  letter-spacing:.14em;color:var(--sub);margin-bottom:12px;
+}
+.sec-label::after{content:"";flex:1;height:1px;background:var(--line);}
+
+.card.shotai{border-color:#EAC6C2;background:#FFFDFB;position:relative;}
+.card.shotai .sec-label{color:var(--red);}
+.card.shotai .sec-label::after{background:#EAC6C2;}
+.card.shotai p{font-size:15px;}
+.card.shotai .opener{
+  font-family:var(--klee);color:var(--red);font-size:14px;
+  margin-bottom:10px;padding-bottom:10px;border-bottom:1px dashed #EAC6C2;
+}
+.card.shotai em{
+  font-style:normal;font-weight:700;
+  text-decoration:underline wavy var(--red) 2px;
+  text-underline-offset:6px;text-decoration-skip-ink:none;
+}
+.margin-note{
+  position:absolute;top:-13px;right:14px;
+  font-family:var(--klee);color:var(--red);font-size:13px;
+  background:var(--paper);padding:0 8px;transform:rotate(-2deg);
+}
+.glue{font-size:13.5px;color:var(--sub);margin-top:12px;}
+
+.card.loss{background:var(--pale);}
+.card.loss p{font-size:14.5px;}
+
+.dekiru{position:relative;overflow:hidden;}
+.dekiru .catch{font-size:22px;font-weight:900;color:var(--blue-deep);margin:4px 0 10px;line-height:1.45;font-family:var(--maru);}
+.dekiru .desc{font-size:15px;}
+.dekiru .pline{
+  font-family:var(--klee);color:var(--blue);font-size:14px;margin-top:14px;
+  border-top:1px dashed var(--line);padding-top:12px;
+}
+.stamp{
+  position:absolute;top:14px;right:12px;
+  width:74px;height:74px;border:3px solid var(--red);border-radius:50%;
+  color:var(--red);font-family:var(--klee);font-weight:600;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:15px;line-height:1.25;transform:rotate(-8deg);
+  opacity:.92;pointer-events:none;
+  animation:stamp .45s cubic-bezier(.2,1.4,.5,1) .35s backwards;
+}
+.stamp small{font-size:9px;letter-spacing:.15em;}
+@keyframes stamp{from{transform:scale(1.7) rotate(-16deg);opacity:0}to{transform:scale(1) rotate(-8deg);opacity:.92}}
+
+.steps-list{counter-reset:s;display:flex;flex-direction:column;gap:10px;margin-bottom:16px;}
+.steps-list .st{display:flex;gap:11px;align-items:flex-start;font-size:14px;}
+.steps-list .st::before{
+  counter-increment:s;content:counter(s);
+  flex:none;width:24px;height:24px;border-radius:50%;
+  background:var(--blue);color:#fff;font-family:var(--maru);font-weight:700;
+  font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:3px;
+}
+.ailinks{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+.linkbtn{
+  flex:1;min-width:90px;text-align:center;text-decoration:none;
+  font-family:var(--maru);font-weight:700;font-size:13.5px;
+  color:var(--blue);background:#fff;border:1.5px solid var(--blue);
+  border-radius:10px;padding:10px 8px;
+}
+.linkbtn:hover{background:var(--pale);}
+.fstep{
+  font-family:var(--klee);color:var(--blue);font-size:14px;
+  background:var(--pale);border-radius:10px;padding:10px 14px;margin-bottom:14px;
+}
+.pbox-head{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  font-family:var(--maru);font-weight:700;font-size:14px;margin:18px 0 8px;
+}
+.badge{
+  font-size:11px;font-weight:700;color:#fff;background:var(--red);
+  border-radius:99px;padding:2px 10px;font-family:var(--maru);
+}
+.promptbox{
+  position:relative;background:var(--pale);
+  border:1.5px dashed var(--blue);border-radius:12px;
+  padding:42px 16px 16px;
+}
+.promptbox pre{
+  white-space:pre-wrap;word-break:break-word;
+  font-family:var(--kaku);font-size:13.5px;line-height:1.9;color:var(--ink);
+}
+.copybtn{
+  position:absolute;top:10px;right:10px;
+  font-family:var(--maru);font-weight:700;font-size:12.5px;
+  background:var(--blue);color:#fff;border:none;border-radius:8px;
+  padding:8px 14px;cursor:pointer;
+}
+.copybtn:hover{background:var(--blue-deep);}
+.copybtn.done{background:var(--green);}
+.prompt-note{font-size:12px;color:var(--sub);margin-top:10px;}
+
+.kotsu h3,.typecard h3{font-size:15px;color:var(--blue-deep);margin-bottom:8px;font-family:var(--maru);}
+.kotsu p,.typecard p{font-size:14px;}
+.typecard{border-color:#BFD6C9;background:#FBFDFC;}
+.typecard .sec-label{color:var(--green);}
+.typecard .sec-label::after{background:#BFD6C9;}
+
+.others ul{list-style:none;display:flex;flex-direction:column;gap:9px;}
+.others li{display:flex;gap:10px;align-items:flex-start;font-size:14px;}
+.others li::before{content:"◯";color:var(--blue);font-family:var(--maru);flex:none;}
+.others .note{font-size:12px;color:var(--sub);margin-top:12px;}
+
+.share{background:var(--pale);border-color:var(--line);}
+.share p{font-size:13.5px;margin-bottom:14px;}
+.actions{display:flex;flex-direction:column;gap:10px;}
+
+footer{
+  margin-top:36px;padding-top:18px;border-top:1px solid var(--line);
+  font-size:12px;color:var(--sub);text-align:center;line-height:2;
+}
+footer a{color:var(--sub);}
+
+/* ───── 画面遷移 ───── */
+.screen{animation:rise .35s ease both;}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;}
+}
+@media (max-width:380px){
+  .hero h1{font-size:25px;}
+  .stamp{width:64px;height:64px;font-size:13px;top:10px;right:8px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap"><div id="app"></div></div>
+
+<script>
+/* =====================================================
+   データ：質問・結果はすべてここで編集できます
+   結果ページ = 立場(6) × 用途(30) × 損失(5) × 経験(4) × 壁(6) × タイプ(4)
+              = 86,400通りの組み合わせ
+   ===================================================== */
+
+/* ── Q1 立場 ── */
+const PERSONAS = [
+  {id:'p1', label:'会社員・公務員',       line:'まずは仕事のやり取りで1回。平日の景色が変わります。'},
+  {id:'p2', label:'フリーランス・自営業', line:'ひとりで抱える作業こそ、AIが相棒になります。'},
+  {id:'p3', label:'主婦・主夫',           line:'家庭のタスクは“名前のない仕事”だらけ。任せられる所から手放しましょう。'},
+  {id:'p4', label:'学生',                 line:'「調べる・書く・覚える」は、AIがいちばん得意な領域です。'},
+  {id:'p5', label:'経営者・管理職',       line:'考える時間をつくるために、考えなくていい作業をAIへ。'},
+  {id:'p6', label:'定年後・シニア',       line:'操作はLINEで相談するのと同じ感覚。ゆっくり1つずつで大丈夫です。'},
+];
+
+/* ── Q2 領域 ── */
+const DOMAINS = [
+  {id:'A', label:'文章を書くこと',   sub:'メール・連絡・書類・SNSなど'},
+  {id:'B', label:'調べもの',         sub:'検索・比較・むずかしい資料を読む'},
+  {id:'C', label:'頭の中の整理',     sub:'考えごと・悩み・決められない'},
+  {id:'D', label:'家のこと・暮らし', sub:'献立・段取り・手続き・お付き合い'},
+  {id:'E', label:'勉強・覚えること', sub:'学び直し・読書・語学・記憶'},
+  {id:'F', label:'お金まわり',       sub:'家計・固定費・税金や制度・将来'},
+];
+
+/* ── Q3 具体の悩み（領域ごとに5つ） ── */
+const CASES = {
+  A:[
+    {id:'A1', label:'メールやLINEの返信文を考えるのが億劫'},
+    {id:'A2', label:'報告書など「ちゃんとした文章」が書けない'},
+    {id:'A3', label:'SNSやブログに何を書けばいいかわからない'},
+    {id:'A4', label:'言いにくいこと（お断り・お願い・お詫び）の伝え方に悩む'},
+    {id:'A5', label:'書いては消して…で、1通に時間が溶けていく'},
+  ],
+  B:[
+    {id:'B1', label:'検索しても情報が多すぎて、結局わからない'},
+    {id:'B2', label:'商品やサービスの比較が面倒（保険・家電・スマホ等）'},
+    {id:'B3', label:'契約書や行政の案内など、むずかしい文章が読めない'},
+    {id:'B4', label:'ニュースや流行に、正直ついていけていない'},
+    {id:'B5', label:'調べた情報が頭の中で散らかって、まとまらない'},
+  ],
+  C:[
+    {id:'C1', label:'やることが多すぎて、頭がパンクしている'},
+    {id:'C2', label:'悩みはあるが、誰に相談すればいいかわからない'},
+    {id:'C3', label:'決めたいことがあるのに、決められない'},
+    {id:'C4', label:'アイデアはあるのに、形にできない'},
+    {id:'C5', label:'同じことを何度も考えて、ぐるぐるして終わる'},
+  ],
+  D:[
+    {id:'D1', label:'毎日の献立を考えるのがしんどい'},
+    {id:'D2', label:'家事や予定の段取りがうまく回らない'},
+    {id:'D3', label:'役所・手続き関係の書類がわからない'},
+    {id:'D4', label:'旅行や週末の計画を立てるのが面倒'},
+    {id:'D5', label:'お祝い・お礼・冠婚葬祭…「正解」がわからない'},
+  ],
+  E:[
+    {id:'E1', label:'勉強したいが、何から始めればいいかわからない'},
+    {id:'E2', label:'読みたい記事や資料を読む時間がない'},
+    {id:'E3', label:'今さら人に聞けないことが、たまっている'},
+    {id:'E4', label:'英語（語学）がずっと課題のまま'},
+    {id:'E5', label:'覚えても、すぐ忘れてしまう'},
+  ],
+  F:[
+    {id:'F1', label:'家計を見直したいが、やり方がわからない'},
+    {id:'F2', label:'税金・保険・年金などの制度がわからない'},
+    {id:'F3', label:'固定費を下げたいが、何から手をつければいいか'},
+    {id:'F4', label:'お金の不安が漠然としていて、動けない'},
+    {id:'F5', label:'貯金や投資を始めたいけど、こわくて動けない'},
+  ],
+};
+
+/* ── Q4 すり減っているもの ── */
+const LOSSES = [
+  {id:'L1', label:'時間', sub:'気づけば1日が終わっている', chip:'失っているもの：時間',
+   text:'あなたがすり減らしているのは、時間そのものより「時間を奪われている感覚」です。今日の入口は、まさに“考える前の足踏み時間”を削るタイプ。浮いた10分は、罪悪感なしに好きなことに使ってください。それが続ける燃料になります。'},
+  {id:'L2', label:'心の余裕', sub:'いつも何かに追われている感じがする', chip:'失っているもの：余裕',
+   text:'余裕は、タスクが減るより先に「ひとりで抱えていない」と感じた瞬間に戻ってきます。AIは深夜でも、何度同じことを頼んでも、嫌な顔をしない分担相手です。まず“全部ひとりで抱えている状態”のほうを終わらせましょう。'},
+  {id:'L3', label:'自信', sub:'「自分はダメだ」と思うことが増えた', chip:'失っているもの：自信',
+   text:'自信は気合いでは戻りません。「できた」という小さな事実の積み重ねだけが戻します。今日の一歩は、5分で必ず“できた”が手に入るサイズに切ってあります。理屈はあとでいい。まず1個、事実を作ってください。'},
+  {id:'L4', label:'まわりとの関係・評価', sub:'家族や職場に申し訳ない。評価も気になる', chip:'失っているもの：関係',
+   text:'「申し訳ない」「ちゃんとしなきゃ」という圧は、あなたの性格ではなく“ひとりで全部やる前提”から生まれています。AIという見えない分担相手を持つと、先に変わるのは人への余裕のほうです。そしてそれは、必ず周りに伝わります。'},
+  {id:'L5', label:'お金', sub:'なんとなく、損をしている気がする', chip:'失っているもの：お金',
+   text:'「損している気がする」の大半は、知っている人だけが得をする“情報の非対称”から来ています。AIはその差を埋める無料の相談窓口です。今日の一歩は、知識の差で払い続けていた“見えない税金”を減らす入口になります。'},
+];
+
+/* ── Q5 AIとの距離感 ── */
+const EXPS = [
+  {id:'x1', label:'触ったことがない', sub:'アプリを開いたこともない', chip:'AI未経験', rec:'mini',
+   opener:'まず大事なことを。未経験は「遅れ」ではありません。変な癖がついていないぶん、いちばん素直に使い始められる状態です。',
+   firststep:'最初は下の「ミニ版」がおすすめ。インストール不要で、ブラウザで開いてそのまま打てます。'},
+  {id:'x2', label:'一度開いたけど、閉じた', sub:'何を打てばいいかわからなかった', chip:'一度挫折', rec:'mini',
+   opener:'一度閉じたのは、失敗ではありません。あのとき足りなかったのは才能ではなく「最初のひと言の型」だけ。今日はその型ごと渡します。',
+   firststep:'前回との違いは“白紙から書かない”こと。下の「ミニ版」を貼るところから再開してください。'},
+  {id:'x3', label:'たまに使う', sub:'ただ、検索の代わり止まり', chip:'検索代わり', rec:'full',
+   opener:'検索代わりに使えている時点で、操作の壁はもう越えています。次の一歩は、AIの役割を「答える機械」から「相談相手」に変えること。それだけで体験が一変します。',
+   firststep:'あなたは「しっかり版」からどうぞ。条件を渡すほど答えが“自分用”になるのを、今日体感してください。'},
+  {id:'x4', label:'使ってはいる', sub:'でも、生活が変わるほどではない', chip:'活用模索中', rec:'full',
+   opener:'あなたに足りないのは頻度でも知識でもなく、「生活に固定された用途」が1つあることです。なんとなく使うのをやめて、1つの役割に名前をつけて任せましょう。',
+   firststep:'「しっかり版」を送ったら、同じチャットで続けて依頼するのがコツ。文脈を覚えた2回目以降が本領です。'},
+];
+
+/* ── Q6 本当の理由（壁） ── */
+const WALLS = [
+  {id:'w1', label:'何て入力すればいいのか、最初のひと言がわからない', chip:'最初のひと言の壁',
+   shotai:'あなたが止まっている原因は、AIの知識不足ではありません。<em>“最初のひと言”の型を知らないだけ</em>です。実は、AIには上手に質問する必要はなく、雑な相談から始めて会話の中で整えていくのが正しい使い方です。',
+   kotsuTitle:'「最初のひと言」の処方箋',
+   kotsu:'うまく説明しようとしないでください。「◯◯が面倒。なんとかしたい」で十分に通じます。足りない情報は、AIのほうから質問してくれます。'},
+  {id:'w2', label:'AIの答えって信用していいの？と不安', chip:'信用の壁',
+   shotai:'原因はあなたの疑り深さではなく、<em>どこまで信じてよいかの“線引き”を教わっていないこと</em>です。AIの用途には「正解が必要なもの」と「たたき台で十分なもの」の2種類があり、後者から始めれば不安はほとんど問題になりません。',
+   kotsuTitle:'「信用問題」の処方箋',
+   kotsu:'下書き・アイデア出し・整理は“たたき台でOK”の領域なので、安心して任せられます。医療・法律・お金・最新情報など“正解が必要”な話だけ、最後に公式情報で裏取りする。覚える線引きはこれだけです。'},
+  {id:'w3', label:'難しそうで、自分に使いこなせる気がしない', chip:'使いこなせない壁',
+   shotai:'正体は能力の問題ではなく、<em>「AI＝専門スキルが要る」という思い込み</em>です。いまのAIは、日本語でそのまま話しかけるだけ。操作はLINEで友達に相談するのと、ほとんど同じです。',
+   kotsuTitle:'「使いこなせない」の処方箋',
+   kotsu:'“使いこなす”は目標にしないでください。用途が1つでも使えていれば、もう立派に“使えている人”です。今日の1つだけを、まず1週間続けてみてください。'},
+  {id:'w4', label:'そもそも何ができるのか、全体像が見えない', chip:'全体像の壁',
+   shotai:'あなたに足りないのは全体像ではありません。<em>“自分に関係のある実例”をまだ1つも見ていないこと</em>が正体です。全体像は知らなくて大丈夫。入口は、1つあれば十分です。',
+   kotsuTitle:'「全体像」の処方箋',
+   kotsu:'全部知ろうとすると挫折します。今日の1つを使っているうちに「これも頼めるかも」が自然に増えていきます。地図より、最初の一歩。'},
+  {id:'w5', label:'変な質問をしたら恥ずかしい。失敗するのもこわい', chip:'恥の壁',
+   shotai:'正体は、あなたの臆病さではなく<em>「質問には“恥ずかしい質問”がある」という学校時代の刷り込み</em>です。AIの前に、その概念は存在しません。誰も見ていない、採点しない、履歴も消せる。人類史上もっとも“恥が発生しない”相談相手です。',
+   kotsuTitle:'「恥の壁」の処方箋',
+   kotsu:'最初の練習として、あえて“一番くだらない質問”をしてみてください。何も起きないことが体でわかります。これまで聞けなかった10年分の質問は、これから全部回収できます。'},
+  {id:'w6', label:'忙しくて、覚える時間も試す時間もない', chip:'後回しの壁',
+   shotai:'正体は時間不足ではなく、<em>「AI＝学習コストがかかるもの」という誤解</em>です。実際にかかるのは、最初の1回で約3分。覚えることは何もなく、毎回ゼロから話しかけるだけで機能します。この診断は「時間ができたら」が永遠に来ない前提で設計してあります。',
+   kotsuTitle:'「後回しの壁」の処方箋',
+   kotsu:'あとでやろうとしないでください。この画面を開いたまま、ミニ版を“今”コピーして送るのが最小コストです。3分後には、もう終わっています。'},
+];
+
+/* ── Q7 つまずきタイプ ── */
+const TYPES = [
+  {id:'t1', label:'完璧主義タイプ', sub:'ちゃんと調べて、準備してからじゃないと動けない', chip:'完璧主義',
+   title:'完璧主義のあなたへ──「60点で送信」ルール',
+   text:'AIに渡すのは完成品ではなく材料です。（　）は全部埋めなくていい、誤字もそのままでいい。むしろ雑に投げるほどAIの修正力が見えて、肩の力が抜けます。「ちゃんと」はAIの担当。あなたは“とりあえず送信”の担当です。'},
+  {id:'t2', label:'めんどくさがりタイプ', sub:'最初の腰が、いちばん重い', chip:'めんどくさがり',
+   title:'めんどくさがりのあなたへ──腰の重さは「摩擦」の問題',
+   text:'やる気を増やす作戦はやめましょう。手数を減らします。①AIをスマホのホーム画面に置く、②このページのプロンプトをコピーしてから開く。「起動2タップ＋貼り付け1回」まで摩擦を削れば、めんどくささは発動しません。'},
+  {id:'t3', label:'心配性タイプ', sub:'失敗やリスクを、先に考えてしまう', chip:'心配性',
+   title:'心配性のあなたへ──これは“取り消せる行動”です',
+   text:'送信して失うものはゼロです。間違っても誰にも見られず、履歴は消せて、お金もかかりません。それでも残る心配は、そのままAIに聞いてください。「これを使うリスクは？」と聞ける相手と、心配性は最強の相性です。'},
+  {id:'t4', label:'三日坊主タイプ', sub:'始められるけど、続かない', chip:'三日坊主',
+   title:'三日坊主のあなたへ──続けようとしないでください',
+   text:'習慣化は不要です。「曜日 × 用途」で1点だけ固定しましょう（例：日曜の夜は献立だけAIに聞く）。道具は毎日使わなくても錆びません。週1回でも、1年で52回の“できた”が積み上がります。'},
+];
+
+/* ── 結果：30の用途（catch / desc / しっかり版 / ミニ版） ── */
+const RESULTS = {
+  A1:{
+    catch:'AIを「返信の代筆係」にする',
+    desc:'相手の文章を貼り付けて要点を伝えるだけで、失礼にならない返信文が数秒で完成します。「文面を考える時間」がほぼゼロになります。',
+    prompt:`以下のメッセージに返信したいです。
+
+【相手からのメッセージ】
+（ここに相手の文章を貼り付け）
+
+【伝えたいこと】
+（例：日程を変更してほしい／お礼を言いたい…一言でOK）
+
+【相手との関係】
+（例：上司、取引先、ママ友 など）
+
+失礼にならない自然な返信文を、丁寧め・ふつう・カジュアルの3パターン作ってください。`,
+    mini:`下のメッセージに、丁寧だけど堅すぎない返信文を3案ください。
+
+（ここに相手の文章を貼り付け）`,
+  },
+  A2:{
+    catch:'AIを「文章の清書係」にする',
+    desc:'頭に浮かんだことを箇条書きや話し言葉のまま渡せば、提出できるレベルの文章に整えてくれます。「書ける人」になる必要はありません。',
+    prompt:`次のメモを、提出できる文章に整えてください。
+
+【書きたい内容（箇条書き・話し言葉でOK）】
+・（例：先週の販売数は先月より2割増えた）
+・（例：理由はSNSの投稿が好評だったから）
+・（例：来月も同じ施策を続けたい）
+
+【読む人】（例：上司）
+【文章の種類】（例：報告書／案内文）
+【長さ】（例：300字くらい）`,
+    mini:`次のメモを、上司に出せる文章に整えてください。
+
+（ここに箇条書きや話し言葉のメモを書く）`,
+  },
+  A3:{
+    catch:'AIを「ネタ出しの相棒」にする',
+    desc:'テーマと読んでほしい相手を伝えるだけで、投稿ネタを何十個でも出してくれます。「何を書くか」で悩む時間が消えます。',
+    prompt:`SNS投稿のネタ出しを手伝ってください。
+
+【発信したいテーマ】（例：子育て／節約／仕事術）
+【読んでほしい人】（例：30代の働くママ）
+【投稿する場所】（例：Instagram／X／ブログ）
+
+この条件で、共感されやすい投稿ネタを10個、タイトル案つきで出してください。`,
+    mini:`（テーマ。例：節約）について、SNS投稿のネタを10個ください。`,
+  },
+  A4:{
+    catch:'AIを「言いづらいことの翻訳者」にする',
+    desc:'本音をそのまま打ち込めば、角の立たない伝え方に“翻訳”してくれます。誰にも見られないので、本音を遠慮なく書けるのが強みです。',
+    prompt:`言いにくいことを、角を立てずに伝える文章を作ってください。
+
+【伝えたい本音】（例：飲み会を断りたい／値上げをお願いしたい）
+【相手】（例：上司／常連のお客様）
+【守りたいこと】（例：関係は壊したくない）
+
+相手が不快にならない伝え方を、理由の添え方つきで3パターンお願いします。`,
+    mini:`（言いたいこと。例：誘いを断りたい）を、角を立てずに伝える文を3案ください。相手は（例：上司）です。`,
+  },
+  A5:{
+    catch:'AIを「推敲・添削係」にする',
+    desc:'自分で完成させる必要はありません。60点の下書きを渡せば、目的に合わせて整え、削り、別案まで出してくれます。「書き直しの無限ループ」から降りられます。',
+    prompt:`以下は私が書いた下書きです。
+
+【下書き】
+（ここに貼り付け。未完成のままでOK）
+
+【目的】（例：お願いを快諾してもらう／簡潔に報告する）
+【読む人】（例：取引先）
+
+この目的に合わせて、
+①そのまま使える改善版
+②半分の長さにした版
+③直した理由（簡単に）
+の3点をください。`,
+    mini:`この下書きを、もっと伝わる文章に直してください。直した理由も一言ずつ。
+
+（下書きを貼り付け）`,
+  },
+  B1:{
+    catch:'AIを「要点だけ教えてくれる先生」にする',
+    desc:'検索のように10個のページを読み比べる必要はありません。知りたいことを聞けば、要点だけを自分のレベルに合わせて説明してくれます。',
+    prompt:`「（知りたいこと。例：NISAとiDeCoの違い）」について知りたいです。
+
+・予備知識ゼロの私に、中学生でもわかる言葉で
+・「まず結論 → 次に理由 → 最後に注意点」の順で
+・全部で300字以内
+
+で説明してください。わからない所は追加で質問します。`,
+    mini:`（知りたいこと）を、中学生にもわかる言葉で「結論→理由→注意点」の順に300字以内で教えてください。`,
+  },
+  B2:{
+    catch:'AIを「比較表メーカー」にする',
+    desc:'自分の条件を伝えると、比較の観点を整理した表をつくり、「あなたの条件ならどれか」まで提案してくれます。比較サイト巡りが不要になります。',
+    prompt:`「（比較したいもの。例：格安SIM／ドラム式洗濯機）」選びを手伝ってください。
+
+【私の条件】
+・予算：（例：月3,000円以内）
+・重視すること：（例：速度より料金）
+・ゆずれないこと：（例：いまの電話番号は維持）
+
+比較すべき観点を表に整理して、私の条件に合うタイプはどれか、理由つきで教えてください。`,
+    mini:`（比較したいもの。例：格安SIM）の選び方を、「比較の観点→おすすめの考え方」の順で簡単に教えてください。予算は（例：月3,000円）です。`,
+  },
+  B3:{
+    catch:'AIを「むずかしい書類の通訳」にする',
+    desc:'契約書・規約・行政の案内文を貼り付ければ、「要するに何か」「自分は何をすべきか」だけを抜き出してくれます。',
+    prompt:`以下の文章を、専門用語を使わずに“翻訳”してください。
+
+【わからない文章】
+（契約書・行政の案内・規約などをここに貼り付け）
+
+・要するに、何が書いてあるのか
+・私がやるべきこと
+・注意したほうがいいこと
+
+を箇条書きで教えてください。`,
+    mini:`この文章を、専門用語なしで「要するに何か」「私は何をすべきか」だけ教えてください。
+
+（文章を貼り付け）`,
+  },
+  B4:{
+    catch:'AIを「3分のニュース解説者」にする',
+    desc:'「いまさら聞けない話題」こそAIの出番。背景ゼロの前提で、何が起きていて自分に何の関係があるのかを短く解説してくれます。',
+    prompt:`「（気になる話題。例：生成AIのニュース／最近よく聞く◯◯）」について、事情をまったく知らない人向けに解説してください。
+
+・何が起きているのか
+・なぜ話題なのか
+・私たちの生活への影響
+
+を、それぞれ2〜3行ずつでお願いします。
+※最新の出来事は、検索機能つきのAI（無料版でも可）に聞くとより正確です。`,
+    mini:`（話題）について、何も知らない人向けに3行で教えてください。`,
+  },
+  B5:{
+    catch:'AIを「情報の整理棚」にする',
+    desc:'ブックマークやメモを貼り付けるだけで、「わかったこと」「まだ不明なこと」「仮の結論」に仕分けてくれます。“集める”と“整理する”を分業できるのがAIの強みです。',
+    prompt:`調べた情報がまとまりません。整理を手伝ってください。
+
+【目的】（例：引っ越し先を決めたい／講座を選びたい）
+
+【集めた情報・メモ】
+（コピペでOK。バラバラのまま貼り付けて構いません）
+
+これを
+①わかったこと
+②まだ調べる必要があること
+③いま出せる仮の結論
+の3つに仕分けてください。`,
+    mini:`このメモを「わかったこと／まだ不明なこと／仮の結論」に仕分けてください。
+
+（メモを貼り付け）`,
+  },
+  C1:{
+    catch:'AIを「段取り参謀」にする',
+    desc:'頭の中のタスクを順番バラバラのまま吐き出せば、「今日やる／今週やる／やらなくていい」に仕分けて、順番まで決めてくれます。',
+    prompt:`頭の中にあるタスクの整理を手伝ってください。
+
+【いま抱えていること（思いつくまま・順番バラバラでOK）】
+（例：保育園の書類、企画書、歯医者の予約、返信していないLINE…）
+
+これを「今日やる／今週やる／やらなくていい」に仕分けして、
+今日やる分は取りかかる順番も提案してください。`,
+    mini:`頭の中のやることを書くので、「今日やる／今週やる／やらなくていい」に仕分けてください。
+
+（思いつくまま列挙）`,
+  },
+  C2:{
+    catch:'AIを「24時間の壁打ち相手」にする',
+    desc:'まとまっていない悩みを、まとまっていないまま話せる相手です。誰にも知られず、夜中でも、何度でも。まず「本当に困っている点」を一緒に特定します。',
+    prompt:`ちょっと悩みを聞いてください。アドバイスの前に、まず状況の整理を手伝ってほしいです。
+
+【悩み】
+（うまくまとまっていなくてOK。思っていることをそのまま書く）
+
+私の話を要約して、「本当に困っているポイント」を一緒に見つけてください。
+質問は1つずつ、ゆっくりお願いします。`,
+    mini:`悩みを聞いてください。アドバイスの前に、まず私の話を要約して「本当の困りごと」を1つ特定してください。
+
+（悩みをそのまま書く）`,
+  },
+  C3:{
+    catch:'AIを「決断の整理屋」にする',
+    desc:'選択肢のメリット・デメリットを表に整理した上で、「あなたがまだ考えていない視点」を指摘してくれます。決めるのはあなた、整理はAIの分担です。',
+    prompt:`迷っていることがあります。決めるための整理を手伝ってください。
+
+【迷っていること】（例：転職するか、いまの会社に残るか）
+【選択肢】（例：A案＝転職する／B案＝残る）
+【判断で大事にしたいこと】（例：収入より時間）
+
+それぞれのメリット・デメリットを表にして、
+「私がまだ考えていなさそうな視点」を3つ指摘してください。`,
+    mini:`（迷っていること）で迷っています。選択肢ごとのメリット・デメリットを表にして、私が見落としていそうな視点を3つください。`,
+  },
+  C4:{
+    catch:'AIを「企画の共同制作者」にする',
+    desc:'ざっくりしたアイデアを渡すと、実現までの手順に分解し、「今日できる最初の一歩」まで落とし込んでくれます。構想が前に進み始めます。',
+    prompt:`頭の中にあるアイデアを形にするのを手伝ってください。
+
+【アイデア】
+（ざっくりでOK。例：趣味の◯◯をネットで売ってみたい）
+
+このアイデアを実現するための手順を5ステップに分けて、
+「今日できる最初の一歩」を1つだけ教えてください。`,
+    mini:`（アイデア）を実現する手順を5ステップと、「今日できる最初の一歩」を1つください。`,
+  },
+  C5:{
+    catch:'AIを「ぐるぐる思考の出口係」にする',
+    desc:'頭の中だけで考えると、同じ場所を回り続けます。AIに吐き出すと考えが文字になり、「事実」「解釈」「いま決められること」に切り分けてもらえます。回路の外に出るための装置です。',
+    prompt:`同じことを何度も考えてしまいます。頭の中の整理を手伝ってください。
+
+【ぐるぐる考えていること】
+（まとまっていない文章のままでOK）
+
+これを
+①起きている事実
+②私の解釈・心配
+③いま決められること／今は決めなくていいこと
+に分けて、「今日のところは、ここで考えるのをやめていい」という線を引いてください。`,
+    mini:`頭の中を書き出すので、「事実／解釈／いま決められること」に分けてください。
+
+（そのまま書く）`,
+  },
+  D1:{
+    catch:'AIを「献立コンシェルジュ」にする',
+    desc:'冷蔵庫の中身を伝えるだけで、条件に合う献立を複数提案してくれます。「今日なに作ろう」と考える時間が毎日まるごと浮きます。',
+    prompt:`今夜の献立を考えてください。
+
+【冷蔵庫にあるもの】（例：豚こま、キャベツ、卵、豆腐）
+【条件】（例：調理20分以内／子どもが食べられる味／揚げ物はNG）
+
+メインと副菜の組み合わせを3案、作り方はかんたんに教えてください。`,
+    mini:`冷蔵庫に（例：豚こま、キャベツ、卵）があります。20分で作れる夕食を3案ください。`,
+  },
+  D2:{
+    catch:'AIを「家庭内マネージャー」にする',
+    desc:'今週の予定と家事をまとめて渡すと、無理のないスケジュールに組み直し、「やらなくても困らないこと」まで教えてくれます。',
+    prompt:`今週の家事と予定の段取りを手伝ってください。
+
+【今週やること・予定】
+（例：金曜に来客、水曜は帰りが遅い、洗濯物が溜まっている…思いつくまま）
+
+無理のない1週間のスケジュールに整理して、
+「やらなくても困らないこと」もあれば教えてください。`,
+    mini:`今週の予定と家事を書くので、無理のない段取りに並べ替えてください。
+
+（思いつくまま書く）`,
+  },
+  D3:{
+    catch:'AIを「手続きの案内係」にする',
+    desc:'役所言葉ぬきで「何のための手続きで、自分は何をすればいいか」を順番に説明してくれます。窓口に行く前の不安が消えます。',
+    prompt:`「（手続き名。例：児童手当の現況届／確定申告／引っ越しの手続き）」について教えてください。
+
+・そもそも何のための手続きか
+・私がやることを、順番に1ステップずつ
+・よくあるつまずきポイント
+
+を、役所の言葉を使わずに説明してください。
+※金額や期限などの正確な情報は、最後に公式サイトで確認します。`,
+    mini:`（手続き名）のやることを、役所の言葉を使わずに順番に教えてください。最後に公式サイトで確認します。`,
+  },
+  D4:{
+    catch:'AIを「旅のプランナー」にする',
+    desc:'予算・メンバー・好みを伝えると、タイムスケジュールつきのプランを複数つくってくれます。ガイドブックとにらめっこする時間が不要に。',
+    prompt:`週末のおでかけプランを作ってください。
+
+【条件】
+・出発地と範囲：（例：東京から日帰り）
+・メンバー：（例：夫婦＋5歳の子）
+・予算：（例：2万円以内）
+・好み：（例：自然が好き／混雑は苦手）
+
+タイムスケジュールつきのプランを2案お願いします。`,
+    mini:`（例：東京から日帰り・夫婦＋5歳・予算2万円）でおでかけプランを2案、時間割つきでください。`,
+  },
+  D5:{
+    catch:'AIを「お付き合いの相談役」にする',
+    desc:'相場、のし、文面、タイミング──人に聞きづらい「常識」を、あなたの状況に合わせて教えてくれます。検索で一般論を読むより、自分のケースで聞くほうが早くて確実です。',
+    prompt:`お付き合いごとの相談です。
+
+【状況】（例：同僚の出産祝い／親戚の法事／お世話になった人へのお礼）
+【相手との関係・距離感】（例：職場で仲が良い／年に1回会う程度）
+
+①相場や形式の目安
+②気をつけるマナー
+③添えるメッセージの文例
+を教えてください。
+※地域や家の慣習で違いが出る点があれば、それも教えてください。`,
+    mini:`（例：同僚の出産祝い）の相場とマナー、添えるメッセージの例を教えてください。`,
+  },
+  E1:{
+    catch:'AIを「専属の学習コーチ」にする',
+    desc:'目的と使える時間を伝えると、自分専用の学習プランを組んでくれます。「何から始めるか」を考える工程ごと任せられます。',
+    prompt:`「（学びたいこと。例：Excel／簿記／プログラミング）」を勉強したいです。
+
+【いまのレベル】（例：完全な初心者）
+【使える時間】（例：平日30分）
+【目的】（例：仕事で困らない程度になりたい）
+
+1ヶ月の学習プランを週ごとに作って、
+「今日やる最初の15分」の内容も教えてください。`,
+    mini:`（学びたいこと）を平日30分で学ぶ1ヶ月プランと、「今日やる最初の15分」を教えてください。`,
+  },
+  E2:{
+    catch:'AIを「要約専門の秘書」にする',
+    desc:'長い記事や資料を貼り付ければ、3行要約と「自分が取るべき行動」まで抽出してくれます。積ん読が“3分で読める形”に変わります。',
+    prompt:`以下の文章を要約してください。
+
+【文章】
+（記事・資料などをここに貼り付け）
+
+・3行で要約
+・特に重要なポイントを1つ
+・私が行動に移すなら、何をすべきか
+
+の3点でお願いします。`,
+    mini:`この文章を3行で要約して、私が取るべき行動を1つ教えてください。
+
+（文章を貼り付け）`,
+  },
+  E3:{
+    catch:'AIを「何でも聞ける家庭教師」にする',
+    desc:'「今さら聞けないこと」を、誰にも知られずに聞ける相手です。何回同じことを聞いても、嫌な顔ひとつしません。',
+    prompt:`今さら人に聞けないことを質問させてください。
+ばかにせず、ていねいに教えてほしいです。
+
+【質問】
+（例：「サブスクって結局なに？」「ふるさと納税って何がお得？」）
+
+小学生に説明するつもりで、たとえ話を使って教えてください。
+わからなければ、さらに質問します。`,
+    mini:`初歩的な質問ですが、（例：サブスクって結局なに？）を、たとえ話で教えてください。`,
+  },
+  E4:{
+    catch:'AIを「英会話の練習相手」にする',
+    desc:'24時間付き合ってくれて、間違えても恥ずかしくない練習相手。フレーズ暗記からロールプレイまで、レベルに合わせて相手をしてくれます。',
+    prompt:`英語の練習相手になってください。
+
+【私のレベル】（例：中学英語があやしい）
+【目的】（例：海外旅行で困らない程度）
+
+まず、旅行でよく使う場面（注文・買い物・道をたずねる）のフレーズを5つ、
+読み方つきで教えてください。そのあと、かんたんなロールプレイをしましょう。
+私が間違えたら、やさしく直してください。`,
+    mini:`海外旅行で使う英語フレーズを5つ、読み方つきで教えてください。そのあと、お店で注文するロールプレイをしましょう。`,
+  },
+  E5:{
+    catch:'AIを「記憶定着のドリル係」にする',
+    desc:'覚えたい内容を渡すと、クイズや穴埋めにして出題してくれます。読むだけの勉強が「思い出す練習」に変わるので、定着が段違いです。',
+    prompt:`覚えたいことがあります。クイズ形式で出題してください。
+
+【覚えたい内容】
+（教科書の範囲、資格テキスト、仕事の手順などを貼り付け）
+
+この内容から一問一答クイズを5問作って、1問ずつ出してください。
+私が答えたら、正解と「覚えるためのコツ」を添えてください。`,
+    mini:`この内容からクイズを5問、1問ずつ出してください。
+
+（覚えたい内容を貼り付け）`,
+  },
+  F1:{
+    catch:'AIを「家計の見直しアドバイザー」にする',
+    desc:'ざっくりした収支を伝えるだけで、見直すべき優先順位と今月できる具体策を整理してくれます。家計簿アプリより先に、まず相談から。',
+    prompt:`家計の見直しを手伝ってください。
+
+【毎月の収支（ざっくりでOK）】
+・収入：（例：手取り28万円）
+・大きな支出：（例：家賃9万、食費6万、通信1.5万…わかる範囲で）
+
+見直すべき優先順位をつけて、今月できる具体策を3つ提案してください。
+※実行する前に、数字は自分でも確認します。`,
+    mini:`手取り（例：28万円）、大きな支出は（例：家賃9万・食費6万）です。見直しの優先順位と、今月できる一手を3つください。`,
+  },
+  F2:{
+    catch:'AIを「制度のやさしい解説者」にする',
+    desc:'年末調整、扶養、iDeCo…「自分に関係あるのか」から教えてくれます。役所や銀行に聞きに行く前の“予習相手”として最強です。',
+    prompt:`「（わからない制度。例：年末調整／扶養の範囲／iDeCo）」について教えてください。
+
+・ひとことで言うと何か
+・私に関係があるのは、どんな場合か
+・損しないために知っておくべきこと
+
+を、専門用語を使わずに教えてください。
+※正確な判断が必要なときは、最後に公式情報や専門家に確認します。`,
+    mini:`（制度名）を「ひとことで言うと何か／私に関係あるか／損しない注意点」の3点で教えてください。`,
+  },
+  F3:{
+    catch:'AIを「固定費削減のコンサル」にする',
+    desc:'いまの固定費を並べるだけで、効果の大きい順に優先順位をつけ、それぞれの「最初にやること」まで示してくれます。',
+    prompt:`固定費を下げたいです。
+
+【いまの固定費（わかる範囲でOK）】
+（例：スマホ8,000円、サブスク3つで3,000円、保険12,000円…）
+
+効果が大きい順に見直しの優先順位をつけて、
+それぞれ「最初にやること」を1つずつ教えてください。`,
+    mini:`固定費は（例：スマホ8,000円、サブスク3,000円、保険12,000円）です。効果が大きい順に「最初の一手」を教えてください。`,
+  },
+  F4:{
+    catch:'AIを「お金の不安の言語化パートナー」にする',
+    desc:'「漠然と不安」のままでは動けません。AIが質問しながら不安の正体を3つ以内に言語化し、それぞれの対処の方向まで示してくれます。',
+    prompt:`お金に漠然とした不安があります。正体を一緒に整理してください。
+
+【状況】
+（例：30代夫婦・子ども1人。貯金は少し。何が足りないのか自体がわからない）
+
+私に質問を1つずつしながら、不安の正体を3つ以内に言語化して、
+それぞれの対処の方向性を教えてください。`,
+    mini:`お金が漠然と不安です。私に質問を1つずつしながら、不安の正体を3つ以内に言語化してください。`,
+  },
+  F5:{
+    catch:'AIを「お金の勉強の入口ガイド」にする',
+    desc:'「何がわからないかわからない」まま窓口に行くのは不安なはず。先にAIで仕組みと用語だけ理解しておけば、判断する力があなたの手に戻ります。',
+    prompt:`投資や貯蓄に興味はありますが、こわくて動けません。
+売り込みなしで、仕組みの勉強だけ手伝ってください。
+
+【状況】（例：30代・投資経験ゼロ・月1万円なら回せそう）
+
+①初心者がまず理解すべき仕組みを3つ
+②よくある失敗パターン
+③「これが理解できたら次に進んでいい」というチェックリスト
+を教えてください。
+※具体的な商品選びは、最後に公式情報や専門家に確認します。`,
+    mini:`投資未経験です。NISAの仕組みを、メリットだけでなく注意点もセットで、初心者向けに教えてください。`,
+  },
+};
+
+/* =====================================================
+   アプリ本体
+   ===================================================== */
+
+const KANA = ['ア','イ','ウ','エ','オ','カ'];
+const TOTAL_Q = 7;
+const state = {p:null, d:null, c:null, l:null, x:null, w:null, t:null};
+const app = document.getElementById('app');
+
+function render(html){
+  app.innerHTML = '<div class="screen">' + html + '</div>';
+  window.scrollTo({top:0});
+}
+
+function stepsBar(n){
+  let dots='';
+  for(let i=1;i<=TOTAL_Q;i++) dots += '<span class="dot'+(i<=n?' on':'')+'"></span>';
+  return '<div class="steps">'+dots+'<span class="lbl">しつもん <b>'+n+'</b>／'+TOTAL_Q+'</span></div>';
+}
+
+function choiceBtns(items, fn){
+  return '<div class="choices">' + items.map((it,i)=>
+    '<button class="choice" onclick="'+fn+'(\''+it.id+'\')">'+
+      '<span class="kana">'+KANA[i]+'</span>'+
+      '<span class="ctext"><b>'+it.label+'</b>'+
+      (it.sub ? '<small>'+it.sub+'</small>' : '')+
+      '</span>'+
+    '</button>'
+  ).join('') + '</div>';
+}
+
+/* ── トップ ── */
+function showWelcome(){
+  render(`
+    <div class="hero">
+      <div class="hat">タップだけ・約2分の深掘り診断</div>
+      <h1>AIで何ができるか、<br>わからない。<br>それ以前に、何が<br><span class="rp">わからないのかも、<br>わからない。</span></h1>
+      <p class="lede">大丈夫。それがふつうです。<br>この診断は、7つの質問であなたの<b>「わからない」の正体</b>と、その奥にある<b>“本当の理由”</b>まで発掘。今日コピペで使える<b>「できること」</b>を、あなたの性格に合わせた続け方とセットでお渡しします。</p>
+      <div class="meta">
+        <span>⏱ 約2分</span><span>👆 タップだけ</span><span>🆓 無料・登録不要</span><span>🔒 回答は保存されません</span>
+      </div>
+      <button class="btn" onclick="showQ1()">発掘をはじめる →</button>
+      <p class="start-note">結果パターンは <b>86,400通り</b>。あなたと同じ結果になる人は、ほぼいません。</p>
+    </div>
+  `);
+}
+
+/* ── Q1 立場 ── */
+function showQ1(){
+  render(`
+    ${stepsBar(1)}
+    <h2 class="qtitle">あなたの立場に、いちばん近いのは？</h2>
+    <p class="qnote">ここから、質問があなた仕様になっていきます。</p>
+    ${choiceBtns(PERSONAS,'pickP')}
+    <button class="back" onclick="showWelcome()">← トップにもどる</button>
+  `);
+}
+function pickP(id){ state.p=id; showQ2(); }
+
+/* ── Q2 領域 ── */
+function showQ2(){
+  render(`
+    ${stepsBar(2)}
+    <h2 class="qtitle">毎日の中で、いちばん<br>“じわじわ削られている”のは？</h2>
+    <p class="qnote">大きい悩みより、「地味にしんどい」が正解です。</p>
+    ${choiceBtns(DOMAINS,'pickD')}
+    <button class="back" onclick="showQ1()">← まえの質問へ</button>
+  `);
+}
+function pickD(id){ state.d=id; showQ3(); }
+
+/* ── Q3 具体の悩み ── */
+function showQ3(){
+  const d = DOMAINS.find(x=>x.id===state.d);
+  render(`
+    ${stepsBar(3)}
+    <div class="eyebrow">「${d.label}」のこと</div>
+    <h2 class="qtitle">そのしんどさ、<br>もう一歩だけ具体的に。</h2>
+    <p class="qnote">「あるある…」と声が出たものを。</p>
+    ${choiceBtns(CASES[state.d],'pickC')}
+    <button class="back" onclick="showQ2()">← まえの質問へ</button>
+  `);
+}
+function pickC(id){ state.c=id; showQ4(); }
+
+/* ── Q4 すり減っているもの ── */
+function showQ4(){
+  render(`
+    ${stepsBar(4)}
+    <h2 class="qtitle">それが片付かないせいで、<br>いちばん“すり減っている”のは？</h2>
+    <p class="qnote">ここから少しだけ、心の話に入ります。直感でどうぞ。</p>
+    ${choiceBtns(LOSSES,'pickL')}
+    <button class="back" onclick="showQ3()">← まえの質問へ</button>
+  `);
+}
+function pickL(id){ state.l=id; showQ5(); }
+
+/* ── Q5 AIとの距離感 ── */
+function showQ5(){
+  render(`
+    ${stepsBar(5)}
+    <h2 class="qtitle">正直なところ、いまの<br>AIとの距離感は？</h2>
+    <p class="qnote">正直に選ぶほど、あとの処方箋が効きます。</p>
+    ${choiceBtns(EXPS,'pickX')}
+    <button class="back" onclick="showQ4()">← まえの質問へ</button>
+  `);
+}
+function pickX(id){ state.x=id; showQ6(); }
+
+/* ── Q6 本当の理由 ── */
+function showQ6(){
+  render(`
+    ${stepsBar(6)}
+    <h2 class="qtitle">それでもまだAIに頼っていない、<br>“本当の理由”にいちばん近いのは？</h2>
+    <p class="qnote">責めていません。ここが今日の発掘ポイントです。</p>
+    ${choiceBtns(WALLS,'pickW')}
+    <button class="back" onclick="showQ5()">← まえの質問へ</button>
+  `);
+}
+function pickW(id){ state.w=id; showQ7(); }
+
+/* ── Q7 つまずきタイプ ── */
+function showQ7(){
+  render(`
+    ${stepsBar(7)}
+    <h2 class="qtitle">最後は、あなた自身のこと。<br>新しいことを始めるとき、<br>つまずきがちなパターンは？</h2>
+    <p class="qnote">処方箋の精度が、ここで決まります。</p>
+    ${choiceBtns(TYPES,'pickT')}
+    <button class="back" onclick="showQ6()">← まえの質問へ</button>
+  `);
+}
+function pickT(id){ state.t=id; showDigging(); }
+
+/* ── 発掘中 ── */
+function showDigging(){
+  render(`
+    <div class="digging">
+      <span class="pick">⛏️</span>
+      <p id="digmsg">7つの回答を読み込んでいます…</p>
+    </div>
+  `);
+  const msgs = [
+    '7つの回答を読み込んでいます…',
+    '「わからない」の地層を発掘中…',
+    '壁の正体を特定しています…',
+    'あなたの性格に処方箋を調整中…',
+    '専用の入口を準備しています…',
+  ];
+  let i=0;
+  const t=setInterval(()=>{
+    i++;
+    const el=document.getElementById('digmsg');
+    if(!el){clearInterval(t);return;}
+    if(i<msgs.length){ el.textContent=msgs[i]; }
+    else{ clearInterval(t); showResult(); }
+  },620);
+}
+
+/* ── 結果 ── */
+let CURRENT={mini:'', full:''};
+
+function showResult(){
+  const p = PERSONAS.find(v=>v.id===state.p);
+  const d = DOMAINS.find(v=>v.id===state.d);
+  const w = WALLS.find(v=>v.id===state.w);
+  const l = LOSSES.find(v=>v.id===state.l);
+  const x = EXPS.find(v=>v.id===state.x);
+  const t = TYPES.find(v=>v.id===state.t);
+  const r = RESULTS[state.c];
+  CURRENT = {mini:r.mini, full:r.prompt};
+
+  const others = CASES[state.d].filter(v=>v.id!==state.c)
+    .map(v=>'<li>'+RESULTS[v.id].catch+'</li>').join('');
+
+  const miniBadge = x.rec==='mini' ? '<span class="badge">あなたへのおすすめ</span>' : '';
+  const fullBadge = x.rec==='full' ? '<span class="badge">あなたへのおすすめ</span>' : '';
+
+  render(`
+    <div class="eyebrow">発掘結果</div>
+    <h2 class="qtitle" style="margin-bottom:12px;">あなたの「わからない」、<br>掘り起こせました。</h2>
+    <div class="chips">
+      <span>${w.chip}</span><span>${l.chip}</span><span>${x.chip}</span><span>${t.chip}</span>
+    </div>
+
+    <div class="card shotai">
+      <span class="margin-note">←ここが出発点！</span>
+      <div class="sec-label">あなたの「わからない」の正体</div>
+      <p class="opener">✎ ${x.opener}</p>
+      <p>${w.shotai}</p>
+      <p class="glue">── そこで今日は、下の入口からその壁を1つだけ崩します。</p>
+    </div>
+
+    <div class="card loss">
+      <div class="sec-label">この一歩で、最初に取り戻すもの</div>
+      <p>${l.text}</p>
+    </div>
+
+    <div class="card dekiru">
+      <div class="stamp">できる<small>認定</small></div>
+      <div class="sec-label">あなたが今日からAIでできること</div>
+      <div class="catch">${r.catch}</div>
+      <p class="desc">${r.desc}</p>
+      <p class="pline">✎ ${p.line}</p>
+    </div>
+
+    <div class="card">
+      <div class="sec-label">やり方は、この3ステップ</div>
+      <div class="steps-list">
+        <div class="st"><span>下のどれか1つを開く（無料で使えます）<span class="ailinks">
+          <a class="linkbtn" href="https://chatgpt.com" target="_blank" rel="noopener">ChatGPT</a>
+          <a class="linkbtn" href="https://claude.ai" target="_blank" rel="noopener">Claude</a>
+          <a class="linkbtn" href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a>
+        </span></span></div>
+        <div class="st"><span>下の文章をコピーして貼り付け、（　）の中だけ自分の内容に書きかえて送信</span></div>
+        <div class="st"><span>返ってきた答えに、ひと言返す（例：「もっと簡単に」「3案ちょうだい」）</span></div>
+      </div>
+
+      <div class="fstep">✎ ${x.firststep}</div>
+
+      <div class="pbox-head">ミニ版（10秒で試す）${miniBadge}</div>
+      <div class="promptbox">
+        <button class="copybtn" id="copyMini" onclick="copyPrompt('mini')">コピーする</button>
+        <pre>${r.mini}</pre>
+      </div>
+
+      <div class="pbox-head">しっかり版（答えが“自分用”になる）${fullBadge}</div>
+      <div class="promptbox">
+        <button class="copybtn" id="copyFull" onclick="copyPrompt('full')">コピーする</button>
+        <pre>${r.prompt}</pre>
+      </div>
+      <p class="prompt-note">※ 完璧に埋めなくて大丈夫。空欄があってもAIが聞き返してくれます。会話を続けるほど、答えはあなた向けになります。</p>
+    </div>
+
+    <div class="card kotsu">
+      <div class="sec-label">あなたの壁への処方箋</div>
+      <h3>${w.kotsuTitle}</h3>
+      <p>${w.kotsu}</p>
+    </div>
+
+    <div class="card typecard">
+      <div class="sec-label">あなたのタイプ別・続けるコツ</div>
+      <h3>${t.title}</h3>
+      <p>${t.text}</p>
+    </div>
+
+    <div class="card others">
+      <div class="sec-label">慣れてきたら、こんな入口も</div>
+      <ul>${others}</ul>
+      <p class="note">同じ「${d.label}」の悩みから生まれた使い方です。まずは今日の1つから。</p>
+    </div>
+
+    <div class="card share">
+      <div class="sec-label">だれかの「わからない」にも</div>
+      <p>「AIがよくわからない」と言っていたあの人にも、この診断を届けてみませんか？</p>
+      <div class="actions">
+        <button class="btn ghost" id="shareBtn" onclick="copyShare()">結果をコピーしてシェアする</button>
+        <button class="btn" onclick="restart()">もう一度、発掘する</button>
+      </div>
+    </div>
+
+    <footer>
+      この診断は無料で公開されています。<br>
+      <a href="https://www.threads.net/@jin_vibe_ai" target="_blank" rel="noopener">制作：ジン（Threads @jin_vibe_ai）</a>
+    </footer>
+  `);
+}
+
+function restart(){
+  state.p=state.d=state.c=state.l=state.x=state.w=state.t=null;
+  showWelcome();
+}
+
+/* ── コピー処理 ── */
+async function copyText(text){
+  try{
+    await navigator.clipboard.writeText(text);
+    return true;
+  }catch(e){
+    const ta=document.createElement('textarea');
+    ta.value=text;
+    ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    let ok=false;
+    try{ ok=document.execCommand('copy'); }catch(e2){}
+    ta.remove();
+    return ok;
+  }
+}
+
+async function copyPrompt(kind){
+  const ok = await copyText(kind==='mini' ? CURRENT.mini : CURRENT.full);
+  const b = document.getElementById(kind==='mini' ? 'copyMini' : 'copyFull');
+  if(b){
+    b.textContent = ok ? 'コピーしました ✓' : 'コピーできませんでした';
+    if(ok) b.classList.add('done');
+    setTimeout(()=>{ b.textContent='コピーする'; b.classList.remove('done'); },2200);
+  }
+}
+
+async function copyShare(){
+  const r = RESULTS[state.c];
+  const w = WALLS.find(v=>v.id===state.w);
+  const t = TYPES.find(v=>v.id===state.t);
+  const url = location.href.split('#')[0].split('?')[0];
+  const text =
+`🔍「わからない」発掘診断、やってみた
+
+私を止めていたのは『${w.chip}』×『${t.chip}』。
+AIへの第一歩は…
+✅ ${r.catch}
+
+▶ ${url}
+#わからない発掘診断`;
+  const ok = await copyText(text);
+  const b = document.getElementById('shareBtn');
+  if(b){
+    b.textContent = ok ? 'コピーしました ✓ SNSに貼り付けてOK' : 'コピーできませんでした';
+    setTimeout(()=>{ b.textContent='結果をコピーしてシェアする'; },2600);
+  }
+}
+
+/* ── 起動 ── */
+showWelcome();
+</script>
+</body>
+</html>
